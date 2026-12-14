@@ -123,6 +123,11 @@ def render_upload_page() -> None:
     )
     flagged_count = len(ingestion_res.flagged) if ingestion_res is not None else 0
     rejected_count = len(ingestion_res.rejected) if ingestion_res is not None else 0
+    if rejected_count > 0 and ingestion_res.rejected:
+        first_reason = "; ".join(ingestion_res.rejected[0].reasons)
+        st.info(f"{accepted_count} rows loaded, {rejected_count} rows excluded, reason: {first_reason}")
+    else:
+        st.info(f"{accepted_count} rows loaded, 0 rows excluded.")
 
     with col_a:
         render_kpi_card("Total Parsed Records", total_rows, "Rows identified in CSV")
