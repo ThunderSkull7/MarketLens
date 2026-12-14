@@ -14,7 +14,6 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from marketlens.dashboard.components import paginate_dataframe
-from marketlens.dashboard.pages.reports import _format_markdown_report
 from marketlens.dashboard.state import (
     KEY_ACTIVE_NAV,
     KEY_ANALYTICS_SUMMARY,
@@ -26,14 +25,6 @@ from marketlens.dashboard.state import (
     init_session_state,
     reset_downstream_state,
     set_raw_dataset,
-)
-from marketlens.intelligence.provider import MockLLMProvider
-from marketlens.intelligence.schemas import (
-    ExecutiveSummary,
-    IntelligenceReport,
-    LLMExecutionMetadata,
-    MarketingRecommendation,
-    SentimentInsight,
 )
 from marketlens.nlp.sentiment import TfidfLogisticRegressionSentiment
 
@@ -186,19 +177,16 @@ def test_apptest_demo_dataset_loading_and_overview_kpis():
 
 
 def test_apptest_multipage_navigation():
-    """Verify seamless navigation across all 8 dashboard pages without crashing."""
+    """Verify seamless navigation across all 4 dashboard pages without crashing."""
     at = AppTest.from_file(APP_PATH, default_timeout=15).run()
     at = at.sidebar.button[0].click().run()  # load demo dataset
     assert not at.exception
 
     pages = [
-        "Data Upload & Quality",
-        "Marketing Analytics",
+        "Overview",
+        "Dataset & Cleaning",
         "Sentiment Analysis",
-        "Topic & Theme Discovery",
-        "Feedback Explorer",
-        "AI Marketing Intelligence",
-        "Reports & Export",
+        "Topic Analysis",
     ]
 
     for page_name in pages:
@@ -238,92 +226,3 @@ def test_sentiment_binary_model_integrity():
     assert pred_space["predicted_label"] is None
 
 
-def test_intelligence_markdown_export():
-    """Verify intelligence report formats cleanly into markdown for executive export."""
-    now_iso = "2026-11-07T10:00:00"
-    report = IntelligenceReport(
-        report_id="rep_test_123",
-        generated_at=now_iso,
-        status="completed",
-        dataset_scope={"total_records": 50},
-        executive_summary=ExecutiveSummary(
-            overview="Overall strong positive customer sentiment.",
-            positive_signals=["Fast delivery speeds", "High build quality"],
-            recurring_issues=["Delayed customer service responses"],
-            business_interpretation="Operational focus required on support SLA.",
-        ),
-        sentiment_intelligence=SentimentInsight(
-            dominant_sentiment="positive",
-            positive_themes=["speed", "build quality"],
-            negative_themes=["support latency"],
-            distribution_summary="70% positive feedback",
-            model_limitations="Trained on binary customer feedback.",
-        ),
-        recommendations=[
-            MarketingRecommendation(
-                recommendation_id="REC-001",
-                title="Expand Delivery Messaging",
-                description="Promote delivery velocity in marketing campaigns.",
-                suggested_action="Deploy banner ads featuring 2-day delivery.",
-                supporting_observation="Fast delivery cited in 45% of reviews.",
-                evidence_ids=["REV-001", "REV-002"],
-                impact_category="retention",
-                priority="high",
-                confidence=0.92,
-            )
-        ],
-        limitations_disclaimer="LLM synthesis grounded in sampled feedback.",
-        execution_metadata=LLMExecutionMetadata(
-            provider="mock",
-            model="mock-v1",
-            total_tokens=150,
-            status="success",
-            executed_at=now_iso,
-        ),
-    )
-
-    md_output = _format_markdown_report(report)
-    assert "# MarketLens Executive Intelligence Report" in md_output
-    assert "rep_test_123" in md_output
-    assert "Fast delivery speeds" in md_output
-    assert "[HIGH] Expand Delivery Messaging" in md_output
-    assert "LLM synthesis grounded in sampled feedback" in md_output
-
-
-def test_intelligence_page_privacy_notice_offline():
-    """Verify AI Intelligence page renders clear offline notice without provider."""
-    at = AppTest.from_file(APP_PATH, default_timeout=15).run()
-    # Load demo dataset
-    at.sidebar.button[0].click().run()
-
-    # Navigate to AI Marketing Intelligence
-    at.sidebar.radio[0].set_value("AI Marketing Intelligence").run()
-    assert not at.exception
-
-    # Check info messages for offline notice
-    info_texts = [info.value for info in at.info]
-    assert any("Offline Mode" in t for t in info_texts)
-    assert any("100% functional offline" in t for t in info_texts)
-
-
-def test_intelligence_page_privacy_notice_when_provider_configured(monkeypatch):
-    """Verify AI Intelligence page displays persistent privacy notice with provider."""
-    mock_prov = MockLLMProvider(model_name="gpt-4o-mini")
-    monkeypatch.setattr(
-        "marketlens.dashboard.pages.intelligence.create_llm_provider",
-        lambda *args, **kwargs: mock_prov,
-    )
-
-    at = AppTest.from_file(APP_PATH, default_timeout=15).run()
-    # Load demo dataset
-    at.sidebar.button[0].click().run()
-
-    # Navigate to AI Marketing Intelligence
-    at.sidebar.radio[0].set_value("AI Marketing Intelligence").run()
-    assert not at.exception
-
-    # Check warnings for data privacy notice
-    warn_texts = [w.value for w in at.warning]
-    assert any("Data Privacy Notice" in t for t in warn_texts)
-    assert any("Automated PII removal is not implemented" in t for t in warn_texts)
-    assert any("remain 100% functional offline" in t for t in warn_texts)

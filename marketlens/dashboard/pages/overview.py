@@ -1,8 +1,8 @@
 """
 MarketLens Dashboard - Overview Page.
 
-Presents high-level marketing intelligence KPIs, rating & sentiment distributions,
-topic summaries, and data quality indicators with zero fabricated metrics.
+Presents dataset size, rating distribution, sentiment distribution,
+and a short project description.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from marketlens.dashboard.components import (
 from marketlens.dashboard.state import (
     KEY_CLEANED_DF,
     KEY_INGESTION_RESULT,
-    KEY_INTELLIGENCE_REPORT,
     KEY_NLP_RESULTS,
     KEY_RAW_DF,
     get_active_dataframe,
@@ -29,10 +28,10 @@ from marketlens.dashboard.state import (
 
 def render_overview_page() -> None:
     """Render the Overview Dashboard view."""
-    st.title("📊 Executive Marketing Overview")
+    st.title("📊 Overview")
     st.markdown(
-        "Consolidated marketing intelligence synthesis across customer ratings, "
-        "data quality health, sentiment polarity, and discovered themes."
+        "Analyse customer reviews using data cleaning, sentiment classification, "
+        "and topic clustering."
     )
 
     df = get_active_dataframe()
@@ -41,7 +40,7 @@ def render_overview_page() -> None:
         render_empty_state(
             title="No Dataset Loaded",
             message=(
-                "Upload a customer feedback CSV file in **Data Upload & Quality** "
+                "Upload a customer feedback CSV file in **Dataset & Cleaning** "
                 "or load our pre-packaged synthetic feedback demo dataset to explore."
             ),
             icon="📥",
@@ -91,9 +90,7 @@ def render_overview_page() -> None:
             r_stats = rating_analysis(df, rating_column="rating")
             mean_rating = r_stats.get("mean")
             median_rating = r_stats.get("median")
-            nps_est = r_stats.get("nps_estimate")
-
-            m_col1, m_col2, m_col3 = st.columns(3)
+            m_col1, m_col2 = st.columns(2)
             with m_col1:
                 render_kpi_card(
                     "Average Rating", mean_rating if mean_rating is not None else "N/A"
@@ -102,12 +99,6 @@ def render_overview_page() -> None:
                 render_kpi_card(
                     "Median Rating",
                     median_rating if median_rating is not None else "N/A",
-                )
-            with m_col3:
-                render_kpi_card(
-                    "Est. NPS Proxy",
-                    f"{nps_est:+.1f}" if nps_est is not None else "N/A",
-                    help_text="Calculated as % Promoters - % Detractors",
                 )
 
             dist = r_stats.get("distribution", {})
@@ -200,29 +191,5 @@ def render_overview_page() -> None:
         else:
             st.info(
                 "Unsupervised topic discovery has not been executed yet. "
-                "Navigate to **Topic & Theme Discovery** to generate themes."
-            )
-
-    with col_intel:
-        st.subheader("🤖 AI Intelligence Highlights")
-        intel_rep = st.session_state.get(KEY_INTELLIGENCE_REPORT)
-        if (
-            intel_rep
-            and intel_rep.status == "completed"
-            and intel_rep.executive_summary
-        ):
-            es = intel_rep.executive_summary
-            st.markdown(f"**Synthesis:** {es.overview}")
-            if es.positive_signals:
-                st.markdown(f"🟢 **Signals:** {es.positive_signals[0]}")
-            if es.recurring_issues:
-                st.markdown(f"🔴 **Issues:** {es.recurring_issues[0]}")
-            if intel_rep.recommendations:
-                top_rec = intel_rep.recommendations[0]
-                p_label = top_rec.priority.upper()
-                st.success(f"**Top Recommendation ({p_label}):** {top_rec.title}")
-        else:
-            st.info(
-                "No active AI intelligence report. "
-                "Generate evidence-grounded insights in **AI Marketing Intelligence**."
+                "Navigate to **Topic Analysis** to generate themes."
             )

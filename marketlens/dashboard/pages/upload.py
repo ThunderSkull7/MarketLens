@@ -33,7 +33,7 @@ from marketlens.ingestion import IngestionResult, ingest
 
 def render_upload_page() -> None:
     """Render the Data Upload & Quality page."""
-    st.title("📁 Data Upload & Quality")
+    st.title("📁 Dataset & Cleaning")
     st.markdown(
         "Upload customer feedback data in CSV format, inspect data quality "
         "and validation rules, and configure the cleaning pipeline."
@@ -267,7 +267,27 @@ def render_upload_page() -> None:
                 f"duplicate records."
             )
 
+        search_q = st.text_input(
+            "Filter cleaned reviews (optional keyword search)",
+            value="",
+            key="clean_search",
+        )
+        view_df = cleaned_df
+        if search_q.strip() and "review_text" in view_df.columns:
+            view_df = view_df[
+                view_df["review_text"]
+                .astype(str)
+                .str.contains(search_q.strip(), case=False, na=False)
+            ]
+
         preview_slice, _, _ = paginate_dataframe(
-            cleaned_df, page_size=10, key_prefix="clean_prev"
+            view_df, page_size=10, key_prefix="clean_prev"
         )
         st.dataframe(preview_slice, use_container_width=True)
+
+        st.download_button(
+            "⬇️ Download Cleaned CSV",
+            data=cleaned_df.to_csv(index=False),
+            file_name="cleaned_reviews.csv",
+            mime="text/csv",
+        )
