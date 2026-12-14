@@ -33,7 +33,7 @@ from marketlens.ingestion import IngestionResult, ingest
 
 def render_upload_page() -> None:
     """Render the Data Upload & Quality page."""
-    st.title("📁 Data Upload & Quality")
+    st.title("📁 Dataset & Cleaning")
     st.markdown(
         "Upload customer feedback data in CSV format, inspect data quality "
         "and validation rules, and configure the cleaning pipeline."
@@ -123,6 +123,14 @@ def render_upload_page() -> None:
     )
     flagged_count = len(ingestion_res.flagged) if ingestion_res is not None else 0
     rejected_count = len(ingestion_res.rejected) if ingestion_res is not None else 0
+    if rejected_count > 0 and ingestion_res.rejected:
+        first_reason = "; ".join(ingestion_res.rejected[0].reasons)
+        st.info(
+            f"{accepted_count} rows loaded, {rejected_count} rows excluded, "
+            f"reason: {first_reason}"
+        )
+    else:
+        st.info(f"{accepted_count} rows loaded, 0 rows excluded.")
 
     with col_a:
         render_kpi_card("Total Parsed Records", total_rows, "Rows identified in CSV")
@@ -267,7 +275,27 @@ def render_upload_page() -> None:
                 f"duplicate records."
             )
 
+        search_q = st.text_input(
+            "Filter cleaned reviews (optional keyword search)",
+            value="",
+            key="clean_search",
+        )
+        view_df = cleaned_df
+        if search_q.strip() and "review_text" in view_df.columns:
+            view_df = view_df[
+                view_df["review_text"]
+                .astype(str)
+                .str.contains(search_q.strip(), case=False, na=False)
+            ]
+
         preview_slice, _, _ = paginate_dataframe(
-            cleaned_df, page_size=10, key_prefix="clean_prev"
+            view_df, page_size=10, key_prefix="clean_prev"
         )
         st.dataframe(preview_slice, use_container_width=True)
+
+        st.download_button(
+            "⬇️ Download Cleaned CSV",
+            data=cleaned_df.to_csv(index=False),
+            file_name="cleaned_reviews.csv",
+            mime="text/csv",
+        )

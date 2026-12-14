@@ -604,7 +604,6 @@ class CleaningPipeline:
             "errors": list(self.result.errors),
             "rating_scale": rating_scale,
             "source_file": self.result.raw_filename,
-            "row_accounting": self.result.row_accounting,
         }
 
         return retained_df, report

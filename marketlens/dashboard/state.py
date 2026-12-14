@@ -31,7 +31,6 @@ KEY_CLEANING_OPTIONS = "cleaning_options"
 KEY_ANALYTICS_SUMMARY = "analytics_summary"
 KEY_NLP_MANAGER = "nlp_manager"
 KEY_NLP_RESULTS = "nlp_results"
-KEY_INTELLIGENCE_REPORT = "intelligence_report"
 KEY_ACTIVE_NAV = "active_nav"
 
 
@@ -47,7 +46,6 @@ def init_session_state() -> None:
         KEY_ANALYTICS_SUMMARY: None,
         KEY_NLP_MANAGER: None,
         KEY_NLP_RESULTS: None,
-        KEY_INTELLIGENCE_REPORT: None,
         KEY_ACTIVE_NAV: "Overview",
     }
     for key, default_val in defaults.items():
@@ -62,7 +60,6 @@ def reset_downstream_state() -> None:
     st.session_state[KEY_ANALYTICS_SUMMARY] = None
     st.session_state[KEY_NLP_MANAGER] = None
     st.session_state[KEY_NLP_RESULTS] = None
-    st.session_state[KEY_INTELLIGENCE_REPORT] = None
     logger.info(
         "Downstream analytical and NLP caches invalidated due to dataset change."
     )
@@ -123,7 +120,6 @@ def execute_cleaning(
     # Invalidate subsequent NLP/analytics since cleaning output changed
     st.session_state[KEY_ANALYTICS_SUMMARY] = None
     st.session_state[KEY_NLP_RESULTS] = None
-    st.session_state[KEY_INTELLIGENCE_REPORT] = None
 
     return cleaned_df, report
 

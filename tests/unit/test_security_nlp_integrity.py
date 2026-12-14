@@ -17,12 +17,6 @@ import joblib
 import pandas as pd
 import pytest
 
-from marketlens.intelligence.persistence import save_intelligence_report
-from marketlens.intelligence.schemas import (
-    ExecutiveSummary,
-    IntelligenceReport,
-    LLMExecutionMetadata,
-)
 from marketlens.nlp.sentiment import (
     TfidfLogisticRegressionSentiment,
     load_sentiment_model,
@@ -146,39 +140,3 @@ def test_empty_and_punctuation_prediction_consistency():
     assert bool(scored_df["is_valid_input"].iloc[3]) is True
     assert scored_df["sentiment_margin"].iloc[3] == 0.0
 
-
-def test_save_intelligence_report_prevents_path_traversal(tmp_path: Path):
-    """Verify filename with path traversal syntax ('../') is safely stripped."""
-    now_iso = "2026-11-07T10:00:00"
-    report = IntelligenceReport(
-        report_id="SEC-001",
-        generated_at=now_iso,
-        status="completed",
-        dataset_scope={"total_records": 10},
-        executive_summary=ExecutiveSummary(
-            overview="Security check",
-            positive_signals=[],
-            recurring_issues=[],
-            business_interpretation="Safe write",
-        ),
-        execution_metadata=LLMExecutionMetadata(
-            provider="mock",
-            model="mock-v1",
-            total_tokens=100,
-            status="success",
-            executed_at=now_iso,
-        ),
-    )
-
-    target_dir = tmp_path / "reports_dir"
-    target_dir.mkdir()
-
-    # Attempt path traversal
-    saved_path = save_intelligence_report(
-        report, output_dir=target_dir, filename="../../traversal_exploit.json"
-    )
-
-    # File must be inside target_dir, NOT outside in tmp_path
-    assert saved_path.parent == target_dir
-    assert saved_path.name == "traversal_exploit.json"
-    assert not (tmp_path / "traversal_exploit.json").exists()

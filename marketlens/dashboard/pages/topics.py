@@ -28,9 +28,9 @@ from marketlens.nlp.unified import NLPManager
 
 def render_topics_page() -> None:
     """Render the Topic & Theme Discovery page."""
-    st.title("🔍 Topic & Theme Discovery")
+    st.title("🔍 Topic Analysis")
     st.markdown(
-        "Discover recurring customer themes and operational issues through "
+        "Discover clusters of reviews with similar word patterns using "
         "unsupervised K-Means clustering of customer feedback text."
     )
 
@@ -149,9 +149,8 @@ def render_topics_page() -> None:
 
     # Semantic disclaimer alert
     st.info(
-        "💡 **Semantic Interpretation Guidance:** Unsupervised clusters "
-        "represent statistical n-gram co-occurrences, not human ground truth. "
-        "Scores below 0.25 reflect natural variance in short text."
+        "💡 **Interpretation Note:** These are clusters of reviews with similar "
+        "word patterns. Any cluster names are human interpretations, not model output."
     )
 
     st.divider()

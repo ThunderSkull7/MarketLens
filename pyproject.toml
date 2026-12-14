@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "marketlens"
 version = "0.1.0"
-description = "MarketLens - End-to-End Marketing Intelligence Platform uniting tabular ETL, classical NLP, and evidence-grounded LLM insights."
+description = "MarketLens - Analyse customer reviews using data cleaning, sentiment classification, and topic clustering."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

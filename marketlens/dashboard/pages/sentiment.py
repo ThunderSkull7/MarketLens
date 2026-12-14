@@ -40,7 +40,7 @@ def _get_or_create_nlp_manager() -> NLPManager:
 
 def render_sentiment_page() -> None:
     """Render the Sentiment Analysis page."""
-    st.title("🎭 Sentiment Intelligence & Modeling")
+    st.title("🎭 Sentiment Analysis")
     st.markdown(
         "Supervised sentiment classification, prediction uncertainty inspection, "
         "and comparative baseline evaluation."
@@ -292,6 +292,12 @@ def render_sentiment_page() -> None:
             scored_df[preview_cols], page_size=10, key_prefix="sent_prev"
         )
         st.dataframe(slice_df, use_container_width=True)
+        st.download_button(
+            "⬇️ Download Predictions CSV",
+            data=scored_df.to_csv(index=False),
+            file_name="sentiment_predictions.csv",
+            mime="text/csv",
+        )
 
     st.divider()
 
@@ -327,7 +333,11 @@ def render_sentiment_page() -> None:
             with ic1:
                 render_kpi_card("Predicted Sentiment", str(pred_label).upper())
             with ic2:
-                render_kpi_card("Confidence", f"{conf:.1%}")
+                render_kpi_card(
+                    "Confidence",
+                    f"{conf:.1%}",
+                    help_text="Model score, not a guarantee of correctness",
+                )
             with ic3:
                 render_kpi_card(
                     "Prediction Margin",

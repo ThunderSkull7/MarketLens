@@ -200,26 +200,6 @@ class IngestionResult:
         return self.quality_report.get("rows_parsed", self.total_rows)
 
     @property
-    def rows_omitted_limit(self) -> int:
-        """Rows omitted due to configured max_rows limits."""
-        return self.quality_report.get("rows_omitted_limit", 0)
-
-    @property
-    def row_accounting(self) -> dict[str, Any]:
-        """Comprehensive row-accounting breakdown."""
-        return self.quality_report.get(
-            "row_accounting",
-            {
-                "total_source_rows": self.total_source_rows,
-                "rows_parsed": self.rows_parsed,
-                "rows_omitted_limit": self.rows_omitted_limit,
-                "rows_rejected": self.rejected_count,
-                "rows_accepted": self.accepted_count,
-                "rows_flagged": self.flagged_count,
-            },
-        )
-
-    @property
     def mapping_info(self) -> dict[str, Any]:
         """Column mapping metadata stored in the quality report."""
         return self.quality_report.get("mapping_info", {})
@@ -376,10 +356,6 @@ def ingest(
                     total_source_rows = sum(1 for _ in reader)
         except Exception:
             total_source_rows = None
-
-    rows_omitted_limit = 0
-    if total_source_rows is not None and max_rows is not None:
-        rows_omitted_limit = max(0, total_source_rows - rows_parsed)
 
     logger.info(
         "Loaded %d rows from %s (encoding: %s, total_source_rows: %s)",
@@ -632,15 +608,6 @@ def ingest(
     quality_report = validate_data_quality(df, mapping_result, rating_scale)
     quality_report["total_source_rows"] = total_source_rows
     quality_report["rows_parsed"] = rows_parsed
-    quality_report["rows_omitted_limit"] = rows_omitted_limit
-    quality_report["row_accounting"] = {
-        "total_source_rows": total_source_rows,
-        "rows_parsed": rows_parsed,
-        "rows_omitted_limit": rows_omitted_limit,
-        "rows_rejected": len(rejected),
-        "rows_accepted": len(accepted),
-        "rows_flagged": len(flagged),
-    }
 
     # Add additional metadata
     quality_report["warnings"] = warnings

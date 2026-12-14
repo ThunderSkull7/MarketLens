@@ -214,7 +214,7 @@ def load_csv_with_encoding_fallback(
     file_path = Path(file_path)
 
     # Order of encodings to try
-    encodings_to_try = ["utf-8-sig", "utf-8", "latin-1", "cp1252"]
+    encodings_to_try = ["utf-8-sig", "utf-8", "latin-1"]
 
     last_error: Optional[Exception] = None
 
