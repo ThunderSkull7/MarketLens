@@ -125,7 +125,10 @@ def render_upload_page() -> None:
     rejected_count = len(ingestion_res.rejected) if ingestion_res is not None else 0
     if rejected_count > 0 and ingestion_res.rejected:
         first_reason = "; ".join(ingestion_res.rejected[0].reasons)
-        st.info(f"{accepted_count} rows loaded, {rejected_count} rows excluded, reason: {first_reason}")
+        st.info(
+            f"{accepted_count} rows loaded, {rejected_count} rows excluded, "
+            f"reason: {first_reason}"
+        )
     else:
         st.info(f"{accepted_count} rows loaded, 0 rows excluded.")
 

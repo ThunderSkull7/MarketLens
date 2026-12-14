@@ -1,5 +1,5 @@
 """
-MarketLens - Analyse customer reviews using data cleaning, sentiment classification, and topic clustering.
+MarketLens - Customer Feedback Analysis using NLP.
 
 Modular architecture for customer feedback ingestion, data cleaning,
 exploratory data analysis, and advanced marketing analytics.
