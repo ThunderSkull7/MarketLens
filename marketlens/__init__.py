@@ -1,5 +1,5 @@
 """
-MarketLens - Marketing Intelligence Platform.
+MarketLens - Analyse customer reviews using data cleaning, sentiment classification, and topic clustering.
 
 Modular architecture for customer feedback ingestion, data cleaning,
 exploratory data analysis, and advanced marketing analytics.
@@ -52,21 +52,6 @@ from marketlens.ingestion import (
     ingest,
     load_csv,
 )
-from marketlens.intelligence import (
-    ComparisonInsight,
-    EvidenceReference,
-    ExecutiveSummary,
-    IntelligenceEngine,
-    IntelligenceReport,
-    MarketingRecommendation,
-    MockLLMProvider,
-    OpenAICompatibleProvider,
-    SentimentInsight,
-    TopicInsight,
-    create_llm_provider,
-    load_intelligence_report,
-    save_intelligence_report,
-)
 from marketlens.nlp import (
     MajorityBaselineModel,
     NLPManager,
@@ -79,30 +64,20 @@ from marketlens.nlp import (
 __all__ = [
     "AmbiguousColumnMappingError",
     "CleaningPipeline",
-    "ComparisonInsight",
     "DataValidationError",
-    "EvidenceReference",
-    "ExecutiveSummary",
     "FileSizeLimitExceededError",
     "IngestionRecord",
     "IngestionResult",
-    "IntelligenceEngine",
-    "IntelligenceReport",
     "InvalidCSVError",
     "MajorityBaselineModel",
-    "MarketingRecommendation",
     "MarketLensError",
     "MissingRequiredColumnsError",
-    "MockLLMProvider",
     "NLPManager",
     "OpenAICompatibleProvider",
-    "SentimentInsight",
     "TfidfLogisticRegressionSentiment",
     "TopicDiscoveryModel",
-    "TopicInsight",
     "UnsupportedFileTypeError",
     "aggregate_by",
-    "create_llm_provider",
     "dataset_overview",
     "detect_duplicates",
     "detect_duplicates_by_id",
@@ -118,7 +93,6 @@ __all__ = [
     "load_cleaned_data",
     "load_cleaning_report",
     "load_csv",
-    "load_intelligence_report",
     "load_settings",
     "normalize_rating",
     "normalize_text",
@@ -129,7 +103,6 @@ __all__ = [
     "run_pipeline",
     "save_cleaned_data",
     "save_cleaning_report",
-    "save_intelligence_report",
     "settings",
     "standardize_date",
     "temporal_analysis",

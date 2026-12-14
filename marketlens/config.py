@@ -54,56 +54,6 @@ class MarketLensSettings(BaseSettings):
     # Environment
     environment: str = Field(default="development", description="Environment name")
 
-    # LLM Intelligence configuration
-    llm_provider: Optional[str] = Field(
-        default=None,
-        description="LLM provider name ('mock', 'openai', etc.); None disables LLM",
-    )
-    llm_model: Optional[str] = Field(
-        default=None,
-        description="LLM model identifier (e.g. 'gpt-4o-mini')",
-    )
-    llm_api_key: Optional[str] = Field(
-        default=None,
-        description="LLM API key (read exclusively from environment variables)",
-    )
-    llm_api_base: Optional[str] = Field(
-        default=None,
-        description="Optional API base URL for custom or local endpoints",
-    )
-    llm_temperature: float = Field(
-        default=0.0,
-        description="LLM generation temperature (0.0 for deterministic)",
-    )
-    llm_max_tokens: int = Field(
-        default=2500,
-        description="Maximum tokens for LLM generation",
-    )
-    llm_timeout_seconds: float = Field(
-        default=30.0,
-        description="Timeout for LLM API requests in seconds",
-    )
-    llm_max_retries: int = Field(
-        default=2,
-        description="Maximum retries for transient LLM errors",
-    )
-    llm_retry_backoff_factor: float = Field(
-        default=1.5,
-        description="Backoff factor for transient retry backoff",
-    )
-    llm_max_context_reviews: int = Field(
-        default=30,
-        description="Maximum number of representative reviews to include in prompt",
-    )
-    llm_max_review_chars: int = Field(
-        default=300,
-        description="Maximum characters per review excerpt in prompt context",
-    )
-    reports_dir: Path = Field(
-        default=Path("./reports"),
-        description="Directory for generated reports and intelligence artifacts",
-    )
-
     # Configure settings source - pydantic v2 SettingsConfigDict
     model_config = SettingsConfigDict(
         env_file=".env",

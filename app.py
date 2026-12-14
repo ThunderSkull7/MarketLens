@@ -1,5 +1,5 @@
 """
-MarketLens - Marketing Intelligence Platform.
+MarketLens - Customer Feedback Analysis using NLP.
 
 Main Streamlit Application Entry Point.
 Coordinates multipage navigation, centralized session state, and global layout.
@@ -11,7 +11,6 @@ import streamlit as st
 
 from marketlens.dashboard.pages.analytics import render_analytics_page
 from marketlens.dashboard.pages.explorer import render_explorer_page
-from marketlens.dashboard.pages.intelligence import render_intelligence_page
 from marketlens.dashboard.pages.overview import render_overview_page
 from marketlens.dashboard.pages.reports import render_reports_page
 from marketlens.dashboard.pages.sentiment import render_sentiment_page
@@ -28,7 +27,7 @@ from marketlens.dashboard.state import (
 
 # 1. Page Configuration
 st.set_page_config(
-    page_title="MarketLens | Marketing Intelligence",
+    page_title="MarketLens | Customer Feedback Analysis",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -40,7 +39,7 @@ init_session_state()
 # 3. Sidebar Header & Navigation
 with st.sidebar:
     st.title("📈 MarketLens")
-    st.caption("Enterprise Marketing Intelligence Platform")
+    st.caption("Customer Feedback Analysis using NLP")
     st.divider()
 
     # Active Dataset Status Badge
@@ -73,7 +72,6 @@ with st.sidebar:
         "Sentiment Analysis",
         "Topic & Theme Discovery",
         "Feedback Explorer",
-        "AI Marketing Intelligence",
         "Reports & Export",
     ]
 
@@ -99,7 +97,6 @@ PAGE_ROUTER = {
     "Sentiment Analysis": render_sentiment_page,
     "Topic & Theme Discovery": render_topics_page,
     "Feedback Explorer": render_explorer_page,
-    "AI Marketing Intelligence": render_intelligence_page,
     "Reports & Export": render_reports_page,
 }
 
