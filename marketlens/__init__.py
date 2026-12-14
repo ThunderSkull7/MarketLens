@@ -73,7 +73,6 @@ __all__ = [
     "MarketLensError",
     "MissingRequiredColumnsError",
     "NLPManager",
-    "OpenAICompatibleProvider",
     "TfidfLogisticRegressionSentiment",
     "TopicDiscoveryModel",
     "UnsupportedFileTypeError",

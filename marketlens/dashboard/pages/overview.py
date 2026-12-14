@@ -10,7 +10,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from marketlens.analytics import rating_analysis
+from marketlens.analytics import rating_analysis, temporal_analysis, text_analysis
 from marketlens.dashboard.components import (
     render_bar_chart,
     render_empty_state,
@@ -193,3 +193,31 @@ def render_overview_page() -> None:
                 "Unsupervised topic discovery has not been executed yet. "
                 "Navigate to **Topic Analysis** to generate themes."
             )
+
+    st.divider()
+    col_words, col_trend = st.columns(2)
+    with col_words:
+        st.subheader("🔤 Common Words & Bigrams")
+        if "review_text" in df.columns:
+            t_stats = text_analysis(df, text_column="review_text")
+            top_unigrams = t_stats.get("top_unigrams", [])[:10]
+            if top_unigrams:
+                uni_df = pd.DataFrame(top_unigrams, columns=["Term", "Count"])
+                render_bar_chart(uni_df, x_col="Term", y_col="Count", title="Top Terms")
+            top_bigrams = t_stats.get("top_bigrams", [])[:10]
+            if top_bigrams:
+                bi_df = pd.DataFrame(top_bigrams, columns=["Bigram", "Count"])
+                st.dataframe(bi_df, use_container_width=True, hide_index=True)
+
+    with col_trend:
+        st.subheader("📅 Review Date Trend")
+        if "created_at" in df.columns and df["created_at"].notna().any():
+            temp_stats = temporal_analysis(df, date_column="created_at")
+            trend = temp_stats.get("volume_over_time", [])
+            if trend:
+                trend_df = pd.DataFrame(trend)
+                st.line_chart(trend_df.set_index(trend_df.columns[0]))
+            else:
+                st.info("Not enough valid dates to plot a trend.")
+        else:
+            st.info("No date column (`created_at`) available in this dataset.")

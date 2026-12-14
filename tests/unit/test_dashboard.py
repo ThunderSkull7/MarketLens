@@ -2,7 +2,7 @@
 MarketLens - Dashboard Unit and Integration Tests.
 
 Validates session state lifecycle, UI components, multipage navigation via
-streamlit.testing.v1.AppTest, binary sentiment integrity, offline LLM handling,
+streamlit.testing.v1.AppTest, binary sentiment integrity, and page navigation.
 and artifact export generation.
 """
 

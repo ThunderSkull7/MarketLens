@@ -113,29 +113,3 @@ class DataValidationError(MarketLensError):
 
 
 # ---------------------------------------------------------------------------
-# LLM Intelligence Layer Exceptions
-# ---------------------------------------------------------------------------
-
-
-class LLMError(MarketLensError):
-    """Base exception for LLM intelligence layer errors."""
-
-
-class LLMUnavailableError(LLMError):
-    """Raised when no LLM provider is configured or available."""
-
-
-class LLMAuthenticationError(LLMError):
-    """Raised when LLM API credentials are missing, invalid, or unauthorized."""
-
-
-class LLMRateLimitError(LLMError):
-    """Raised when the LLM provider responds with rate limit or quota exceeded."""
-
-
-class LLMTimeoutError(LLMError):
-    """Raised when an LLM provider request times out."""
-
-
-class LLMResponseValidationError(LLMError):
-    """Raised when LLM output is malformed or fails schema validation."""
